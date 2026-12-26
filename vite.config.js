@@ -39,6 +39,8 @@ export default defineConfig({
 
       workbox: {
         navigateFallback: '/index.html',
+        // Service Worker не перехоплює адреси API.
+        navigateFallbackDenylist: [/^\/api\//],
         globPatterns: [
           '**/*.{html,js,css,png,svg,ico,woff2}',
         ],
@@ -50,5 +52,7 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     port: 5173,
+    // Локальний proxy: запити /api передаються на Cloudflare Worker.
+    proxy: { '/api': 'http://localhost:8787' },
   },
 });
