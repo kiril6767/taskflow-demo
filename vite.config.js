@@ -40,7 +40,7 @@ export default defineConfig({
       workbox: {
         navigateFallback: '/index.html',
         // Service Worker не перехоплює адреси API.
-        navigateFallbackDenylist: [/^\/api\//],
+        navigateFallbackDenylist: [/^\/api(?:\/|$)/],
         globPatterns: [
           '**/*.{html,js,css,png,svg,ico,woff2}',
         ],

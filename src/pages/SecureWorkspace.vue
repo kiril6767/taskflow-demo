@@ -1,12 +1,10 @@
 <script setup>
 import { onMounted, ref } from 'vue';
 import { api } from '../services/secureApi.js';
-import { useAuthStore } from '../stores/auth.js';
 
-const statusNames = { todo: 'Нове', in_progress: 'У процесі', done: 'Виконано' };
+const statusNames = { todo: 'Нове', in_progress: 'У роботі', done: 'Виконано' };
 const priorityNames = { low: 'Низький', medium: 'Середній', high: 'Високий' };
 
-const auth = useAuthStore();
 const kind = ref('tasks');
 const rows = ref([]);
 const projects = ref([]);
@@ -116,13 +114,6 @@ onMounted(() => run(load));
 
 <template>
   <f7-block strong inset>
-    <div class="account">
-      <span>{{ auth.user.email }}</span>
-      <f7-button small tonal :disabled="busy" @click="run(() => auth.logout())">
-        Вийти
-      </f7-button>
-    </div>
-
     <label>
       Розділ
       <select v-model="kind" :disabled="busy" @change="changeKind">
@@ -219,17 +210,11 @@ onMounted(() => run(load));
 </template>
 
 <style scoped>
-.account,
 .actions {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-}
-
-.account {
-  margin-bottom: 14px;
-  font-weight: 600;
 }
 
 fieldset {

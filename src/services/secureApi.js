@@ -15,12 +15,18 @@ const messages = {
   'Project is not empty': 'Спочатку видаліть завдання цього проєкту',
   'Project not found': 'Проєкт не знайдено',
   'Not found': 'Запис не знайдено',
+  'Task not found': 'Завдання не знайдено',
+  'Status changed on the server': 'Статус уже змінено на сервері',
   'Invalid text': 'Перевірте довжину та наявність тексту',
   Unauthorized: 'Потрібно увійти',
 };
 
-export async function api(path, method = 'GET', data) {
-  const token = session.get();
+export async function api(
+  path,
+  method = 'GET',
+  data,
+  token = session.get(),
+) {
   const response = await fetch(`/api${path}`, {
     method,
     cache: 'no-store',
@@ -30,6 +36,9 @@ export async function api(path, method = 'GET', data) {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
     ...(data !== undefined ? { body: JSON.stringify(data) } : {}),
+  }).catch(() => {
+    // Запит не дійшов до сервера, тому коду HTTP немає.
+    throw new Error('Немає зв’язку із сервером');
   });
 
   // Якщо Worker не запущено, proxy повертає відповідь без JSON.
