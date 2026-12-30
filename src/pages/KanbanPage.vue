@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { discard, enqueue, readBoard } from '../services/boardDb.js';
 import { session } from '../services/secureApi.js';
+import { isStatusConflict } from '../services/statusConflict.js';
 import { syncBoard } from '../services/syncBoard.js';
 
 const props = defineProps({ owner: { type: String, required: true } });
@@ -33,6 +34,10 @@ const board = computed(() =>
   }),
 );
 const issues = computed(() => pending.value.filter((edit) => edit.issue));
+// Записи з кодом 404 лишаються в черзі, але конфліктами не вважаються.
+const conflictCount = computed(
+  () => pending.value.filter(isStatusConflict).length,
+);
 
 async function refresh() {
   const state = await readBoard(props.owner);
@@ -117,7 +122,8 @@ onUnmounted(() => {
 <template>
   <f7-block class="board">
     <p class="state" role="status">
-      {{ online ? 'Онлайн' : 'Офлайн' }} · У черзі: {{ pending.length }}
+      {{ online ? 'Онлайн' : 'Офлайн' }} · У черзі: {{ pending.length }} ·
+      Конфліктів: {{ conflictCount }}
     </p>
 
     <f7-button outline :disabled="syncing || !online" @click="sync">

@@ -44,13 +44,13 @@ export async function settle(owner, decisions, cards) {
   const tx = db.transaction(['snapshots', 'outbox'], 'readwrite');
   const outbox = tx.objectStore('outbox');
 
-  for (const { edit, issue } of decisions) {
+  for (const { edit, issue, issueStatus } of decisions) {
     const current = await outbox.get([owner, edit.taskId]);
 
     // Ключ захищає новішу зміну тієї самої картки.
     if (current?.key !== edit.key) continue;
 
-    if (issue) await outbox.put({ ...current, issue });
+    if (issue) await outbox.put({ ...current, issue, issueStatus });
     else await outbox.delete([owner, edit.taskId]);
   }
 
